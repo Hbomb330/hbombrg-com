@@ -390,4 +390,21 @@ window.HBOMB_APP_CONFIG = {
 document.querySelectorAll('.alpha2-menu a').forEach(a=>a.addEventListener('click',()=>{a.closest('details').open=false;}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.querySelector('.alpha2-menu[open]');if(m){m.open=false;m.querySelector('summary').focus();}}});
 </script>
+<script id="hb-download-analytics">
+(function(){
+  function record(event){
+    if(!event.isTrusted || (event.type==='auxclick' && event.button!==1))return;
+    if(navigator.globalPrivacyControl || navigator.doNotTrack==='1')return;
+    const link=event.target.closest?.('a[href]');
+    if(!link)return;
+    const url=new URL(link.href);
+    if(url.origin!=='https://github.com' || !url.pathname.startsWith('/Hbomb330/hbombrg-com/releases/download/'))return;
+    const file=url.pathname.split('/').pop();
+    if(!/^[a-zA-Z0-9._-]+\.(zip|exe|msi)$/i.test(file))return;
+    try{fetch('/analytics/download-click/'+encodeURIComponent(file)+'.txt',{method:'GET',keepalive:true,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});}catch(_){}
+  }
+  document.addEventListener('click',record);
+  document.addEventListener('auxclick',record);
+})();
+</script>
 </body></html>
