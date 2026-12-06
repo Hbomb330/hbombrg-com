@@ -1,0 +1,7 @@
+{
+  "name": "hbombrg-webapps-v32",
+  "private": true,
+  "devDependencies": {
+    "wrangler": "4.171.0"
+  }
+}
