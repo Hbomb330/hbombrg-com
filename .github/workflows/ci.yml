@@ -99,3 +99,10 @@ jobs:
           python-version: '3.12'
       - name: Verify Workers asset packaging
         run: python -m unittest discover -s tests -p test_workers_assets.py
+
+      - name: Verify Alpha 2 analytics and navigation
+        run: node --test tests/alpha2.cjs
+      - name: Verify packaged analytics markers
+        run: |
+          python scripts/build-workers-assets.py
+          diff -r analytics/download-click dist/analytics/download-click
