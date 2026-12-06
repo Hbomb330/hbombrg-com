@@ -94,3 +94,8 @@ jobs:
               assert result.returncode == 0, f"Inline script {number}: {result.stderr}"
           print(f"HTML parsed; {len(page.scripts)} inline scripts and {len(expected)} previews checked")
           PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify Workers asset packaging
+        run: python -m unittest discover -s tests -p test_workers_assets.py

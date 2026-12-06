@@ -11,6 +11,7 @@ PUBLIC_PATHS = (
     "404.html",
     "_headers",
     "assets/blue-wave-icon.webp",
+    "assets/henry-klassen.webp",
     "assets/time-core-icon.webp",
     "docs/checksums",
     "hbomb-rg-web-apps-social.png",

@@ -1,0 +1,38 @@
+"""Run from a committed checkout: python -m unittest discover -s tests -p test_workers_assets.py."""
+from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import urlsplit, unquote
+import subprocess
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+class LocalAssets(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.paths = set()
+
+    def handle_starttag(self, tag, attrs):
+        for key, value in attrs:
+            if key not in ("src", "href") or not value:
+                continue
+            url = urlsplit(value)
+            if not url.scheme and not url.netloc and url.path:
+                self.paths.add(unquote(url.path).lstrip("/"))
+
+class WorkersAssetsTest(unittest.TestCase):
+    def test_homepage_assets_are_packaged(self):
+        subprocess.run([sys.executable, str(ROOT / "scripts/build-workers-assets.py")], cwd=ROOT, check=True)
+        dist = ROOT / "dist"
+        parser = LocalAssets()
+        parser.feed((dist / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("assets/henry-klassen.webp", parser.paths)
+        for path in sorted(parser.paths):
+            with self.subTest(path=path):
+                self.assertTrue((dist / path).is_file(), f"Missing packaged asset: {path}")
+        self.assertEqual((dist / "assets/henry-klassen.webp").read_bytes(),
+                         (ROOT / "assets/henry-klassen.webp").read_bytes())
+
+if __name__ == "__main__":
+    unittest.main()
