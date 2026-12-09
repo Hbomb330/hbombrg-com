@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_PATHS = (
     "404.html",
+    "analytics/download-click",
     "_headers",
     "assets/blue-wave-icon.webp",
     "assets/henry-klassen.webp",
