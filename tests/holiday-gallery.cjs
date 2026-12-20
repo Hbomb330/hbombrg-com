@@ -42,7 +42,18 @@ const assert=require('node:assert/strict');
   await page.locator('#blue-wave a[href="holiday-gallery.html"]').click();await page.waitForURL('**/holiday-gallery.html');
   await page.locator('.back').click();await page.waitForURL('**/index.html#blue-wave');
   assert.equal(await page.locator('[data-app-download="blue-wave"]').getAttribute('href'),'https://github.com/Hbomb330/hbombrg-com/releases/download/blue-wave-v4.1.0/Blue-Wave-4.1-Windows.zip');
-  // Returning from the gallery must preserve the homepage preview/dock controls.
+  await page.locator('#blue-wave [data-app-preview]').click();
+  await page.locator('#close-preview').click();
+  for(const [width,height] of [[360,800],[800,360],[600,1024],[1024,600],[1440,900]]){
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>document.fonts.ready);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Overflow at '+width);
+   assert.equal(await page.locator('.track-card').count(),10);
+   await page.screenshot({path:'/tmp/holiday-v4-'+width+'.png'});
+  }
+  // The original simulator and its dock remain accessible through Classic desktop.
+  await page.getByRole('link',{name:'Classic desktop'}).click();
+  await page.waitForURL('**/classic.html');
   await page.locator('#blue-wave .window-open-btn').click();
   await page.waitForFunction(()=>document.getElementById('appWindow').classList.contains('open'));
   await page.locator('#windowMin').click();
