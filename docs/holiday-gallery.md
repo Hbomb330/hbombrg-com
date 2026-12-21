@@ -1,6 +1,6 @@
 # Blue Wave holiday website previews
 
-Linked from the Blue Wave card. These are website demonstrations, not verified built-in features of the Windows 2.1.0 app. No application binaries, download URLs or hosting configuration change.
+Linked from the Blue Wave card. These are website demonstrations, not verified bundled video previews or controls in the Windows app. No application binaries, download URLs or hosting configuration change.
 
 ## Original media
 
@@ -14,14 +14,38 @@ Owner-supplied October 17 videos, visually checked. Silent H.264/MP4 derivatives
 
 ## Behavior
 
-Halloween is the default. Native links support direct links and browser history. Native video controls, no autoplay, no loops, preload none. Switching themes or hiding the tab pauses playback. All three sections remain visible without JavaScript. No trackers or external embeds.
+Frozen Wave is the Christmas feature. Midnight Wave is the New Year's feature
+for the optional owner-selected handover. The featured theme is explicitly
+declared by the gallery element's `data-default-theme` and appears first in
+the HTML and holiday navigation. It also determines the static Open Graph and
+Twitter artwork, title, description and image alternative text. The default
+does not depend on the viewer's clock. Valid holiday hashes override the
+default in the browser; empty or unrecognized hashes return to the feature.
+Hash fragments are not sent to the web server, so social scrapers still see
+the featured page metadata regardless of the selected hash. Native links
+support direct links and browser history. Native video controls, no autoplay, no loops, preload none. Switching themes or hiding the tab pauses playback. All three sections remain visible without JavaScript. No trackers or external embeds.
 
 ## Browser verification
 
+Run the dependency-free checks first: `node --test tests/holiday-gallery-seasonal.cjs`.
+These check the declared feature, static social metadata, original Git blob
+hashes, controls, deep links and mocked pause/history behavior.
+Set `HOLIDAY_EXPECTED_DEFAULT` to `christmas` or `new-year` to assert the
+intended handover stage explicitly.
+
 Run `npm install --no-save --package-lock=false playwright@1.56.1`, then
-`npx playwright install --with-deps chrome`. Serve the repository with
-`python3 -m http.server 8765 --bind 127.0.0.1` and run
-`node tests/holiday-gallery.cjs` in another terminal.
+`npx playwright install chrome` if Chrome is not already installed (Linux CI
+uses `--with-deps`). Serve the working tree with
+`python3 -m http.server 8765 --bind 127.0.0.1` (Windows: `py -3 -m http.server
+8765 --bind 127.0.0.1`) and run `node tests/holiday-gallery.cjs` in another
+terminal. Set `HOLIDAY_BROWSER_CHANNEL=msedge` to try installed Microsoft Edge.
+Screenshots are written to the OS temporary directory.
+
+The browser test supports the V4 homepage and its Classic desktop as well as
+the Alpha 2 desktop homepage. It retains the existing Blue Wave 4.1 download
+and simulator controls checks. For an uncommitted preview, serve the working
+tree directly: the Workers staging script archives Git HEAD, not uncommitted
+edits. Never deploy this staging package.
 
 The test deliberately uses the branded Chrome channel: Playwright's bundled
 Chromium headless shell does not support these original H.264 previews. The
