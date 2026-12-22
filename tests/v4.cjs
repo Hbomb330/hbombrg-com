@@ -2,7 +2,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
-const root=path.join(__dirname,'..');
+const root=process.env.V4_ROOT?path.resolve(process.env.V4_ROOT):path.join(__dirname,'..');
 const read=(p)=>fs.readFileSync(path.join(root,p),'utf8');
 const html=read('index.html'), css=read('styles.css');
 const ctx={window:{}};vm.createContext(ctx);vm.runInContext(read('data.js'),ctx);
@@ -108,3 +108,31 @@ for(const [,src] of rendered.matchAll(/(?:src|href)="((?:assets\/|previews\/|sty
 for(const key of ['description','og:title','og:description','og:image','twitter:card','twitter:image'])assert(html.includes('"'+key+'" content="'),key);
 for(const t of tracks)assert(rendered.includes('aria-label="Preview '+t.title+'"'));
 console.log('PASS: unique IDs, internal links, referenced assets, metadata and preview labels');
+
+// V4.0.1 polish: production copy, the exact approved classic portrait, release
+// identification and the replacement About CTA. The classic simulator is untouched.
+const about=html.match(/<section\b[^>]*\bid="about"[\s\S]*?<\/section>/)?.[0];
+assert(about,'Homepage About section missing');
+assert(!/\b(?:local prototype|current website|this prototype)\b/i.test(html),'Prototype wording resurfaced');
+assert(about.includes('id="about-portrait"'));
+assert(about.includes('loading="eager"'));
+assert(about.includes('alt="Henry Klassen wearing the HBOMB RG pendant"'));
+assert(about.includes('width="640" height="585"'));
+const classic=read('classic.html');
+const classicPortrait=classic.match(/<img\b[^>]*class="about-portrait"[^>]*src="([^"]+)"/)?.[1];
+const homePortrait=about.match(/<img\b[^>]*id="about-portrait"[^>]*src="([^"]+)"/)?.[1];
+assert.equal(homePortrait,'assets/henry-klassen.webp');
+assert.equal(homePortrait,classicPortrait);
+const portrait=fs.readFileSync(path.join(root,homePortrait));
+const blobSha=require('node:crypto').createHash('sha1')
+ .update(Buffer.from('blob '+portrait.length+'\0')).update(portrait).digest('hex');
+assert.equal(blobSha,'9eee361ec8a1b7c238dd6ee3dd3f8bc2b35a590e','Approved portrait bytes differ');
+assert(about.includes('href="https://github.com/Hbomb330/hbombrg-com" class="button subtle">Explore HBOMB on GitHub'));
+assert(!about.includes('href="https://hbombrg.com/"'),'About CTA points back to itself');
+assert(html.includes('V4.0.1 · <a href="classic.html">Classic desktop'));
+assert(html.includes('<small>V4.0.1</small>'));
+assert.equal(JSON.parse(read('build-info.json')).version,'4.0.1');
+assert(html.includes('Purchases are completed on the HBOMB Music storefront.'));
+assert(html.includes('No subscription.'));
+assert(html.includes('https://music.hbombtech.com/#help'));
+console.log('PASS: V4.0.1 release labels, production copy, approved portrait hash/markup, nonredundant About CTA, purchase reassurance and classic desktop link');
