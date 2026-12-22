@@ -1,5 +1,7 @@
 """Stage only the public files from the current Git commit."""
 import io
+import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -9,6 +11,8 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_PATHS = (
     "404.html",
+    "analytics/download-click",
+    "download-analytics.js",
     "_headers",
     "assets/blue-wave-icon.webp",
     "assets/henry-klassen.webp",
@@ -59,8 +63,13 @@ PUBLIC_PATHS = (
     "transfer-chat.html",
 )
 
+# CI/Cloudflare always default to committed HEAD. Local review may supply
+# a tree from a temporary Git index (no new commit required).
+tree = os.environ.get("HBOMB_ASSET_TREE", "HEAD")
+if tree != "HEAD" and not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", tree):
+    raise ValueError("HBOMB_ASSET_TREE must be a Git object SHA")
 archive = subprocess.check_output(
-    ["git", "archive", "HEAD", "--", *PUBLIC_PATHS], cwd=ROOT
+    ["git", "archive", tree, "--", *PUBLIC_PATHS], cwd=ROOT
 )
 with TemporaryDirectory(dir=ROOT) as temp:
     staged = Path(temp) / "assets"
