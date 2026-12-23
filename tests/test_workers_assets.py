@@ -28,6 +28,14 @@ class WorkersAssetsTest(unittest.TestCase):
     def test_homepage_assets_are_packaged(self):
         subprocess.run([sys.executable, str(ROOT / "scripts/build-workers-assets.py")], cwd=ROOT, check=True)
         dist = ROOT / "dist"
+        marker_dir = ROOT / "analytics/download-click"
+        expected = {p.name: p.read_bytes() for p in marker_dir.glob("*.txt")}
+        self.assertEqual(len(expected), 7)
+        self.assertEqual({p.name: p.read_bytes() for p in (dist / "analytics/download-click").glob("*.txt")}, expected)
+        self.assertEqual((dist / "download-analytics.js").read_bytes(),
+                         (ROOT / "download-analytics.js").read_bytes())
+        self.assertIn("/analytics/download-click/*\n  Cache-Control: no-store",
+                      (dist / "_headers").read_text(encoding="utf-8"))
         parser = LocalAssets()
         parser.feed((dist / "index.html").read_text(encoding="utf-8"))
         for file in ("classic.html", "build-info.json", "app.js", "data.js", "styles.css"):
