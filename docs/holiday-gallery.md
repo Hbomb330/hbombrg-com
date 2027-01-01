@@ -14,8 +14,9 @@ Owner-supplied October 17 videos, visually checked. Silent H.264/MP4 derivatives
 
 ## Behavior
 
-Frozen Wave is the Christmas feature. Midnight Wave is the New Year's feature
-for the optional owner-selected handover. The featured theme is explicitly
+Midnight Wave is the featured New Year's 2027 gallery after the owner-approved
+handover. Frozen Wave remains selectable as the Christmas feature. Before
+approval, retain the existing Christmas production deployment. The featured theme is explicitly
 declared by the gallery element's `data-default-theme` and appears first in
 the HTML and holiday navigation. It also determines the static Open Graph and
 Twitter artwork, title, description and image alternative text. The default
@@ -30,8 +31,9 @@ support direct links and browser history. Native video controls, no autoplay, no
 Run the dependency-free checks first: `node --test tests/holiday-gallery-seasonal.cjs`.
 These check the declared feature, static social metadata, original Git blob
 hashes, controls, deep links and mocked pause/history behavior.
-Set `HOLIDAY_EXPECTED_DEFAULT` to `christmas` or `new-year` to assert the
-intended handover stage explicitly.
+For this handover set `HOLIDAY_EXPECTED_DEFAULT=new-year` (PowerShell:
+`$env:HOLIDAY_EXPECTED_DEFAULT = 'new-year'`). CI enforces this exact stage.
+After reversing the handover on main, set it to `christmas` instead.
 
 Run `npm install --no-save --package-lock=false playwright@1.56.1`, then
 `npx playwright install chrome` if Chrome is not already installed (Linux CI
@@ -59,3 +61,12 @@ time advancement and decoded dimensions for each theme at desktop, tablet,
 and mobile viewport widths. Failure output includes media/network diagnostics;
 screenshots cover each theme and width. This is automated desktop Chrome
 viewport testing, not physical-device or production-deployment verification.
+
+## Handover verification and rollback
+
+Use the supplied main or Alpha 2 patch only in a clean local checkout matching
+the recorded baseline. Main rollback reverses the handover patch and restores
+PR #39's Christmas feature and social metadata, without touching the six media
+files. On Alpha 2 the full compatibility patch reverses to its original
+Halloween default; reverse the main seasonal-only patch instead to retain
+PR #39 compatibility with Christmas selected. Never deploy before approval.

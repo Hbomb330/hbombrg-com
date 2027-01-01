@@ -18,6 +18,8 @@ jobs:
   verify-holiday-gallery:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    env:
+      HOLIDAY_EXPECTED_DEFAULT: new-year
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -105,3 +105,31 @@ test('visibilitychange pauses all videos, and returning never autoplays',()=>{
  assert.ok(x.mockPanels.every(p=>p.video.paused));
  x.doc.hidden=false; x.visibility(); assert.ok(active.paused);
 });
+
+test('crawler metadata is static and matches the selected seasonal feature in every title and description', () => {
+ const title=titles[feature]+' | Blue Wave Holiday Previews — HBOMB R.G.';
+ assert.equal(html.match(/<title>(.*?)<\/title>/)[1],title);
+ for(const key of ['og:title','twitter:title']) assert.equal(meta(key),title);
+ for (const key of ['og:description','twitter:description']) assert.equal(meta(key),meta('description'));
+ assert.match(meta('description'),/2027/);
+ assert.equal((html.match(/<meta property="og:image" /g)||[]).length,1);
+ assert.equal((html.match(/<meta name="twitter:image" /g)||[]).length,1);
+ if(feature==='new-year'){
+  assert.match(meta('description'),/^Ring in 2027 with Midnight Wave/);
+  assert.match(html,/<p class="lede">Ring in 2027 with Midnight Wave/);
+  assert.deepEqual(panels.map(p=>p[1]),['new-year','christmas','halloween']);
+  assert.equal(meta('og:image:alt'),'Gold and blue waves under fireworks with an artistic countdown.');
+ }
+ assert.doesNotMatch(script,/\b(?:Date|setInterval|setTimeout|fetch)\b/,'Handover must not depend on time or a request');
+});
+test('first numbered native tab and panel are paired; switching back to an empty hash never autoplays',()=>{
+ const x=setup();
+ for(let i=0;i<panels.length;i++){
+  const [panel,id]=panels[i], n=String(i+1).padStart(2,'0');
+  assert.ok(panel.includes(n+' / HOLIDAY STUDY'));
+  assert.ok(html.includes('data-theme="'+id+'"><span>'+n+'</span>'));
+ }
+ const active=x.mockPanels.find(p=>p.id===feature).video;
+ active.play(); x.select('#halloween'); assertSelected(x,'halloween'); assert.ok(active.paused);
+ x.select(''); assertSelected(x,feature); assert.ok(x.mockPanels.every(p=>p.video.paused));
+});
